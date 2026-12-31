@@ -725,7 +725,7 @@ public class ProguardMojo extends AbstractAndroidMojo
         // we treat any dependencies with provided scope as library JARs
         for ( Artifact artifact : project.getArtifacts() )
         {
-            if ( artifact.getScope().equals( Artifact.SCOPE_PROVIDED ) )
+            if ( artifact.getScope().equals( Artifact.SCOPE_PROVIDED ) || isSdkAndroidJar( artifact ) )
             {
                 if ( artifact.getArtifactId().equals( "android" ) && parsedIncludeJdkLibs )
                 {

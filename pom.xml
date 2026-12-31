@@ -20,7 +20,7 @@
 
   <groupId>com.github.Card-Forge</groupId>
   <artifactId>android-maven-plugin</artifactId>
-  <version>4.6.5</version>
+  <version>4.6.6</version>
   <packaging>maven-plugin</packaging>
 
   <name>Android Maven Plugin - android-maven-plugin</name>

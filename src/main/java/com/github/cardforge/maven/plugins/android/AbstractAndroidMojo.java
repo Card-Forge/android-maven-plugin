@@ -62,6 +62,7 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Scanner;
 import java.util.Set;
@@ -554,7 +555,15 @@ public abstract class AbstractAndroidMojo extends AbstractMojo
      */
     protected Set<Artifact> getRelevantCompileArtifacts( )
     {
-        final List<Artifact> allArtifacts = project.getCompileArtifacts( );
+        final List<Artifact> allArtifacts = new java.util.ArrayList<Artifact>( project.getCompileArtifacts( ) );
+        for ( java.util.Iterator<Artifact> it = allArtifacts.iterator(); it.hasNext(); )
+        {
+            // Without this the APK packaging step embeds the SDK's android.jar
+            if ( isSdkAndroidJar( it.next() ) )
+            {
+                it.remove();
+            }
+        }
         return getArtifactResolverHelper( ).getFilteredArtifacts( allArtifacts );
     }
 
@@ -579,7 +588,24 @@ public abstract class AbstractAndroidMojo extends AbstractMojo
      */
     protected Set<Artifact> getTransitiveDependencyArtifacts( String... types )
     {
-        return getArtifactResolverHelper( ).getFilteredArtifacts( project.getArtifacts( ), types );
+        final Set<Artifact> artifacts = new LinkedHashSet<Artifact>(
+                getArtifactResolverHelper( ).getFilteredArtifacts( project.getArtifacts( ), types ) );
+        // The SDK's android.jar belongs to the platform, so it is never packaged
+        for ( java.util.Iterator<Artifact> it = artifacts.iterator(); it.hasNext(); )
+        {
+            if ( isSdkAndroidJar( it.next() ) )
+            {
+                it.remove();
+            }
+        }
+        return artifacts;
+    }
+
+    protected static boolean isSdkAndroidJar( Artifact artifact )
+    {
+        return Artifact.SCOPE_SYSTEM.equals( artifact.getScope() )
+                && "com.google.android".equals( artifact.getGroupId() )
+                && "android".equals( artifact.getArtifactId() );
     }
 
     /**
